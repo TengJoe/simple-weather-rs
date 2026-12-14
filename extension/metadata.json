@@ -1,0 +1,16 @@
+{
+  "uuid": "simple-weather-rs@TengJoe.github.io",
+  "name": "SimpleWeather RS",
+  "description": "Zero-resident Rust weather backend rendered as a customizable GNOME Shell (46–51) top-bar popover.",
+  "url": "https://github.com/TengJoe/simple-weather-rs",
+  "settings-schema": "org.gnome.shell.extensions.simple-weather-rs",
+  "shell-version": [
+    "46",
+    "47",
+    "48",
+    "49",
+    "50",
+    "51"
+  ],
+  "version": 1
+}

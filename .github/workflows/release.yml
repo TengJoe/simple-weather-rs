@@ -1,0 +1,307 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  verify:
+    name: Verify (fmt / clippy / test / JS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Rust toolchain
+        run: rustup show active-toolchain || rustup toolchain install stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --all-targets --locked -- -D warnings
+      - run: cargo test --locked
+
+      - name: Install GLib schema tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libglib2.0-dev-bin
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: node tests/test_extension.mjs
+      - run: node tests/test_standards.mjs
+
+  build:
+    name: Build ${{ matrix.target }}
+    needs: verify
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: x86_64-unknown-linux-musl
+            arch: x86_64
+          - target: aarch64-unknown-linux-musl
+            arch: aarch64
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        run: rustup show active-toolchain || rustup toolchain install stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      # `ring` (pulled in by ureq's pure-Rust TLS) contains C sources, so a
+      # cross C toolchain is required even though there is no OpenSSL dependency.
+      # libc6-dev-arm64-cross supplies the aarch64 headers (bits/libc-header-start.h)
+      # that ring's build script needs when compiling through aarch64-linux-gnu-gcc.
+      - name: Install musl C toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            musl-tools gcc-aarch64-linux-gnu libc6-dev-arm64-cross
+
+      - name: Add Rust target
+        run: rustup target add ${{ matrix.target }}
+
+      - name: Build static release binary
+        run: cargo build --release --locked --target ${{ matrix.target }}
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: aarch64-linux-gnu-gcc
+
+      - name: Verify static linkage
+        run: |
+          BIN="target/${{ matrix.target }}/release/weatherctl"
+          file "$BIN"
+          # `ldd` on a static-PIE prints a libc.so line rather than
+          # "not a dynamic executable", so assert on the ELF type instead.
+          # musl targets produce "static-pie linked", not "statically linked".
+          if ! file "$BIN" | grep -qE "static-pie linked|statically linked"; then
+            echo "::error::binary is not statically linked" && exit 1
+          fi
+          if readelf -d "$BIN" 2>/dev/null | grep -q "NEEDED"; then
+            echo "::error::binary has dynamic dependencies" && exit 1
+          fi
+
+      - name: Smoke test (x86_64 only)
+        if: matrix.arch == 'x86_64'
+        run: |
+          BIN="target/${{ matrix.target }}/release/weatherctl"
+          "$BIN" --help > /dev/null
+          "$BIN" --version
+
+      - name: Package tarball
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          STAGE="weatherctl-${VERSION}-${{ matrix.target }}"
+          mkdir -p "dist/$STAGE"
+          cp "target/${{ matrix.target }}/release/weatherctl" "dist/$STAGE/"
+          cp LICENSE NOTICE README.md README.zh-CN.md "dist/$STAGE/"
+          tar -C dist -czf "dist/${STAGE}.tar.gz" "$STAGE"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binary-${{ matrix.arch }}
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  build-cross-os:
+    name: Build ${{ matrix.target }}
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            archive: tar.gz
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            archive: zip
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust toolchain
+        shell: bash
+        run: rustup show active-toolchain || rustup toolchain install stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - name: Add Rust target
+        shell: bash
+        run: rustup target add ${{ matrix.target }}
+
+      - name: Build release binary
+        shell: bash
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Smoke test & package (macOS)
+        if: matrix.archive == 'tar.gz'
+        shell: bash
+        run: |
+          BIN="target/${{ matrix.target }}/release/weatherctl"
+          "$BIN" --help > /dev/null
+          "$BIN" --version
+          VERSION="${GITHUB_REF_NAME#v}"
+          STAGE="weatherctl-${VERSION}-${{ matrix.target }}"
+          mkdir -p "dist/$STAGE"
+          cp "$BIN" "dist/$STAGE/"
+          cp LICENSE NOTICE README.md README.zh-CN.md "dist/$STAGE/"
+          tar -C dist -czf "dist/${STAGE}.tar.gz" "$STAGE"
+
+      - name: Smoke test & package (Windows)
+        if: matrix.archive == 'zip'
+        shell: pwsh
+        run: |
+          $bin = "target/${{ matrix.target }}/release/weatherctl.exe"
+          & $bin --help | Out-Null
+          & $bin --version
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          $stage = "weatherctl-$version-${{ matrix.target }}"
+          New-Item -ItemType Directory -Force -Path "dist/$stage" | Out-Null
+          Copy-Item $bin "dist/$stage/"
+          Copy-Item LICENSE, NOTICE, README.md, README.zh-CN.md "dist/$stage/"
+          Compress-Archive -Path "dist/$stage" -DestinationPath "dist/$stage.zip" -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: binary-${{ matrix.target }}
+          path: dist/weatherctl-*.${{ matrix.archive }}
+          if-no-files-found: error
+
+  extension-zip:
+    name: Pack GNOME extension zip
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install zip
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends zip unzip
+
+      # `gnome-extensions pack` segfaults on a headless GitHub runner (no GNOME
+      # session / schema environment), so build the archive deterministically with
+      # `zip` instead. The file list below is identical to what that tool emits
+      # for this extension (verified locally against gnome-extensions 51.0).
+      - name: Pack extension
+        run: |
+          UUID="simple-weather-rs@tengjoe.github.io"
+          mkdir -p dist
+          ZIP="dist/${UUID}.shell-extension.zip"
+          rm -f "$ZIP"
+          (
+            cd extension
+            zip -r -X "../$ZIP" \
+              extension.js \
+              prefs.js \
+              metadata.json \
+              stylesheet.css \
+              stylesheet-dark.css \
+              stylesheet-light.css \
+              lib/weatherHelpers.js \
+              icons/LICENSE-METEOCONS.txt \
+              icons/weather-clear-night.svg \
+              icons/weather-clear.svg \
+              icons/weather-few-clouds-night.svg \
+              icons/weather-few-clouds.svg \
+              icons/weather-fog.svg \
+              icons/weather-overcast.svg \
+              icons/weather-showers-scattered.svg \
+              icons/weather-showers.svg \
+              icons/weather-snow.svg \
+              icons/weather-storm.svg \
+              schemas/org.gnome.shell.extensions.simple-weather-rs.gschema.xml
+          )
+          echo "Packed: $ZIP"
+          unzip -Z1 "$ZIP"
+
+      - name: Verify zip contents
+        run: |
+          set -euo pipefail
+          UUID="simple-weather-rs@tengjoe.github.io"
+          ZIP="dist/${UUID}.shell-extension.zip"
+
+          # Authoritative file set: the exact output of `gnome-extensions pack`
+          # for this extension (verified locally against gnome-extensions 51.0).
+          EXPECTED=(
+            extension.js
+            icons/LICENSE-METEOCONS.txt
+            icons/weather-clear-night.svg
+            icons/weather-clear.svg
+            icons/weather-few-clouds-night.svg
+            icons/weather-few-clouds.svg
+            icons/weather-fog.svg
+            icons/weather-overcast.svg
+            icons/weather-showers-scattered.svg
+            icons/weather-showers.svg
+            icons/weather-snow.svg
+            icons/weather-storm.svg
+            lib/weatherHelpers.js
+            metadata.json
+            prefs.js
+            schemas/org.gnome.shell.extensions.simple-weather-rs.gschema.xml
+            stylesheet-dark.css
+            stylesheet.css
+            stylesheet-light.css
+          )
+
+          ACTUAL="$(unzip -Z1 "$ZIP" | grep -v '/$')"
+
+          # Compare as sorted sets so ordering never causes a false failure.
+          if ! diff <(printf '%s\n' "${EXPECTED[@]}" | LC_ALL=C sort) \
+                    <(printf '%s\n' "$ACTUAL" | LC_ALL=C sort); then
+            echo "::error::extension zip file set does not match the expected list"
+            exit 1
+          fi
+
+          # EGO rejects precompiled binaries, compiled schemas and junk.
+          if grep -qE '\.(bak|crashed|orig)$|^target/|^\.git/|gschemas\.compiled|weatherctl$|\.so$' \
+               <<<"$ACTUAL"; then
+            echo "::error::forbidden files inside extension zip"
+            exit 1
+          fi
+
+          echo "Extension zip verified: $(wc -l <<<"$ACTUAL") files, no binaries"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-zip
+          path: dist/*.shell-extension.zip
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    needs: [build, build-cross-os, extension-zip]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Generate SHA256SUMS
+        run: |
+          cd artifacts
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Verify checksums
+        run: |
+          cd artifacts
+          sha256sum -c SHA256SUMS.txt
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" artifacts/* \
+            --title "SimpleWeather RS $GITHUB_REF_NAME" \
+            --notes-file .github/release-notes.md \
+            --verify-tag

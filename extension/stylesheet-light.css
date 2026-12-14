@@ -1,0 +1,722 @@
+/* ================================================================
+ * SimpleWeather RS — Native GNOME 51 Weather UI (Light Variant)
+ *
+ * - Loaded automatically by GNOME Shell 51 in light / default mode
+ *   and hot-reloaded on Dark <-> Light transitions without logout.
+ * - High-contrast Adwaita Light ink & subtle cool-slate elevated cards
+ *   designed for both Blur my Shell frosted glass and stock GNOME Shell.
+ * - Identical em geometry to stylesheet-dark.css (zero layout shift).
+ * ================================================================ */
+
+/* ----------------------------------------------------------------
+ * Top-bar weather pill (inherits native panel foreground color)
+ * ---------------------------------------------------------------- */
+#panel .sw-panel-btn {
+  -natural-hpadding: 4px;
+  -minimum-hpadding: 2px;
+}
+
+#panel .sw-panel-btn .sw-panel-capsule {
+  spacing: 0.5em;
+  padding: 0;
+  margin: 0;
+  background-color: transparent;
+  border: none;
+}
+
+#panel .sw-panel-btn .sw-panel-icon {
+  icon-size: 1.1667em;
+  padding: 0;
+  margin: 0;
+}
+
+#panel .sw-panel-btn .sw-panel-city {
+  font-size: 1em;
+  font-weight: 600;
+  padding: 0;
+  margin: 0;
+}
+
+#panel .sw-panel-btn .sw-panel-temp {
+  font-size: 1em;
+  font-weight: 700;
+  padding: 0;
+  margin: 0;
+}
+
+#panel .sw-panel-btn .sw-panel-cond {
+  font-size: 1em;
+  font-weight: 500;
+  padding: 0;
+  margin: 0;
+}
+
+/* ----------------------------------------------------------------
+ * Popover shell — preserves native / blurred GNOME light surface
+ * ---------------------------------------------------------------- */
+.popup-menu-content.sw-popover-box {
+  padding: 0;
+  border: none;
+}
+
+/* Golden-ratio φ=0.618 opacity (38.2% translucency) frosted light glass when Blur my Shell is active */
+.bms-popup-background-light .popup-menu-content.sw-popover-box,
+.bms-popup-surface-light .popup-menu-content.sw-popover-box {
+  background-color: rgba(248, 250, 252, 0.618) !important;
+  border: 1px solid rgba(255, 255, 255, 0.72) !important;
+}
+
+.sw-popover-item {
+  padding: 0 !important;
+  margin: 0 !important;
+  spacing: 0 !important;
+  background-color: transparent !important;
+}
+
+.sw-popover-root {
+  width: 58.7143em;
+  padding: 1.1429em;
+  spacing: 0.7143em;
+  color: rgba(16, 22, 34, 0.94);
+}
+
+.sw-popover-narrow {
+  width: 35.5em;
+}
+
+.sw-body-cols {
+  padding: 0;
+}
+
+/* libst uses content-box width: subtracting 2.2857em (32px) horizontal card padding
+ * keeps outer footprints at exact 22.5em + 0.7143em + 35.5em = 58.7143em (822px). */
+.sw-col-left-card {
+  width: 20.2143em;
+}
+
+.sw-col-right-card {
+  width: 33.2143em;
+}
+
+.sw-popover-narrow .sw-col-left-card,
+.sw-popover-narrow .sw-col-right-card {
+  width: 33.2143em;
+}
+
+/* ----------------------------------------------------------------
+ * Header
+ * ---------------------------------------------------------------- */
+.sw-header-row {
+  padding: 0 0.1667em;
+}
+
+.sw-header-left {
+  spacing: 0.6667em;
+}
+
+.sw-city-capsule {
+  spacing: 0.4167em;
+  padding: 0;
+  background-color: transparent;
+  border: none;
+}
+
+.sw-city-pin {
+  color: #1c71d8;
+  icon-size: 20px;
+}
+
+.sw-city-title {
+  font-size: 1.25em;
+  font-weight: 700;
+  color: rgba(15, 22, 36, 0.96);
+}
+
+.sw-obs-btn {
+  padding: 0.1429em 0.4286em;
+  border-radius: 0.5em;
+  background-color: transparent;
+  border: none;
+  transition-duration: 150ms;
+}
+
+.sw-obs-btn:hover {
+  background-color: rgba(18, 28, 48, 0.08);
+}
+
+.sw-obs-btn:focus {
+  box-shadow: inset 0 0 0 2px st-transparentize(-st-accent-color, 0.20);
+}
+
+.sw-obs-pill {
+  font-size: 0.875em;
+  font-weight: 500;
+  padding: 0;
+  background-color: transparent;
+  border: none;
+  color: rgba(24, 32, 48, 0.68);
+}
+
+.sw-obs-stale {
+  color: #b45309;
+}
+
+.sw-header-actions {
+  spacing: 0;
+  padding: 0.1667em;
+  border-radius: 0.9167em;
+  background-color: rgba(18, 28, 48, 0.065);
+  border: 1px solid rgba(18, 28, 48, 0.08);
+}
+
+.sw-icon-btn {
+  width: 2.6667em;
+  height: 2.6667em;
+  padding: 0;
+  border-radius: 0.75em;
+  background-color: transparent;
+  border: none;
+  color: rgba(18, 26, 40, 0.86);
+  transition-duration: 150ms;
+}
+
+.sw-icon-btn:hover {
+  background-color: rgba(18, 28, 48, 0.09);
+}
+
+.sw-icon-btn:active {
+  background-color: st-transparentize(-st-accent-color, 0.72);
+}
+
+.sw-icon-btn:focus {
+  box-shadow: inset 0 0 0 2px st-transparentize(-st-accent-color, 0.20);
+}
+
+/* ----------------------------------------------------------------
+ * Saved Locations Quick Switcher (shown when >= 2 cities bookmarked)
+ * ---------------------------------------------------------------- */
+.sw-loc-strip {
+  spacing: 0.4286em;
+  padding: 0 0.1667em;
+}
+
+.sw-loc-chip {
+  padding: 0.2857em 0.7143em;
+  border-radius: 999px;
+  background-color: rgba(18, 28, 48, 0.06);
+  border: 1px solid rgba(18, 28, 48, 0.10);
+  color: rgba(20, 30, 48, 0.82);
+  transition-duration: 150ms;
+}
+
+.sw-loc-chip:hover {
+  background-color: rgba(18, 28, 48, 0.12);
+  color: rgba(15, 22, 36, 0.98);
+}
+
+.sw-loc-chip:focus {
+  box-shadow: inset 0 0 0 2px st-transparentize(-st-accent-color, 0.20);
+}
+
+.sw-loc-chip-active {
+  background-color: rgba(28, 113, 216, 0.16);
+  border: 1px solid rgba(28, 113, 216, 0.44);
+  color: #1454a8;
+  font-weight: 600;
+}
+
+.sw-loc-chip-label {
+  font-size: 0.8571em;
+  max-width: 8em;
+}
+
+/* ----------------------------------------------------------------
+ * Official Weather Warning Banner (hidden when no active warnings)
+ * ---------------------------------------------------------------- */
+.sw-warning-banner {
+  padding: 0.5714em 0.8571em;
+  border-radius: 0.8571em;
+  border: 1px solid rgba(18, 28, 48, 0.14);
+  background-color: rgba(18, 28, 48, 0.06);
+  color: rgba(15, 22, 36, 0.95);
+  transition-duration: 150ms;
+}
+
+.sw-warning-banner:focus {
+  box-shadow: inset 0 0 0 2px st-transparentize(-st-accent-color, 0.20);
+}
+
+.sw-warning-inner {
+  spacing: 0.3571em;
+}
+
+.sw-warning-top {
+  spacing: 0.5em;
+}
+
+.sw-warning-ico {
+  icon-size: 1.1429em;
+}
+
+.sw-warning-badge {
+  padding: 0.1429em 0.5em;
+  border-radius: 999px;
+  font-size: 0.7857em;
+  font-weight: 700;
+}
+
+.sw-warning-headline {
+  font-size: 0.9286em;
+  font-weight: 600;
+  color: rgba(15, 22, 36, 0.96);
+}
+
+.sw-warning-extra {
+  font-size: 0.7857em;
+  font-weight: 700;
+  padding: 0.1em 0.4286em;
+  border-radius: 999px;
+  background-color: rgba(18, 28, 48, 0.10);
+  color: rgba(15, 22, 36, 0.88);
+}
+
+.sw-warning-chevron {
+  icon-size: 1em;
+  color: rgba(24, 34, 52, 0.72);
+}
+
+.sw-warning-detail-box {
+  padding-top: 0.2143em;
+  spacing: 0.2143em;
+}
+
+.sw-warning-meta {
+  font-size: 0.7857em;
+  color: rgba(24, 34, 52, 0.74);
+}
+
+.sw-warning-detail {
+  font-size: 0.8571em;
+  color: rgba(15, 22, 36, 0.90);
+}
+
+.sw-warning-red {
+  border-color: rgba(185, 28, 28, 0.42);
+  background-color: rgba(220, 38, 38, 0.11);
+}
+.sw-warning-red:hover { background-color: rgba(220, 38, 38, 0.17); }
+.sw-warning-red .sw-warning-ico { color: #b91c1c; }
+.sw-warning-red .sw-warning-badge { background-color: rgba(220, 38, 38, 0.18); color: #991b1b; }
+
+.sw-warning-orange {
+  border-color: rgba(194, 65, 12, 0.42);
+  background-color: rgba(234, 88, 12, 0.11);
+}
+.sw-warning-orange:hover { background-color: rgba(234, 88, 12, 0.17); }
+.sw-warning-orange .sw-warning-ico { color: #c2410c; }
+.sw-warning-orange .sw-warning-badge { background-color: rgba(234, 88, 12, 0.18); color: #9a3412; }
+
+.sw-warning-yellow {
+  border-color: rgba(161, 98, 7, 0.42);
+  background-color: rgba(202, 138, 4, 0.12);
+}
+.sw-warning-yellow:hover { background-color: rgba(202, 138, 4, 0.18); }
+.sw-warning-yellow .sw-warning-ico { color: #a16207; }
+.sw-warning-yellow .sw-warning-badge { background-color: rgba(202, 138, 4, 0.20); color: #854d0e; }
+
+.sw-warning-blue {
+  border-color: rgba(29, 78, 216, 0.40);
+  background-color: rgba(37, 99, 235, 0.10);
+}
+.sw-warning-blue:hover { background-color: rgba(37, 99, 235, 0.16); }
+.sw-warning-blue .sw-warning-ico { color: #1d4ed8; }
+.sw-warning-blue .sw-warning-badge { background-color: rgba(37, 99, 235, 0.16); color: #1e40af; }
+
+.sw-warning-gray {
+  border-color: rgba(71, 85, 105, 0.35);
+  background-color: rgba(100, 116, 139, 0.10);
+}
+.sw-warning-gray:hover { background-color: rgba(100, 116, 139, 0.16); }
+.sw-warning-gray .sw-warning-ico { color: #475569; }
+.sw-warning-gray .sw-warning-badge { background-color: rgba(100, 116, 139, 0.16); color: #334155; }
+
+/* ----------------------------------------------------------------
+ * Elevated Light Slate Cards
+ * ---------------------------------------------------------------- */
+.sw-card {
+  background-color: rgba(18, 28, 48, 0.055);
+  border-radius: 1em;
+  border: 1px solid rgba(18, 28, 48, 0.085);
+}
+
+.sw-section-card {
+  padding: 1em 1.1429em;
+  spacing: 0.5714em;
+}
+
+.sw-section-header {
+  font-size: 0.8571em;
+  font-weight: 600;
+  letter-spacing: 0.0143em;
+  color: rgba(24, 32, 48, 0.62);
+  padding-left: 0;
+}
+
+/* ----------------------------------------------------------------
+ * Hero Card — Soft atmospheric tint over light surface with dark ink
+ * ---------------------------------------------------------------- */
+.sw-hero-card {
+  padding: 1em 1.1429em;
+  border-radius: 1em;
+  border: 1px solid rgba(18, 28, 48, 0.10);
+}
+
+.sw-hero-main {
+  spacing: 0.5714em;
+}
+
+.sw-hero-left {
+  spacing: 0.7143em;
+}
+
+.sw-hero-icon {
+  icon-size: 5.5em;
+  icon-shadow: 0 2px 6px rgba(15, 23, 42, 0.28);
+}
+
+.sw-hero-top {
+  spacing: 0;
+}
+
+.sw-hero-temp {
+  font-size: 3.5em;
+  font-weight: 300;
+  color: rgba(15, 22, 36, 0.96);
+  text-align: end;
+}
+
+.sw-hero-cond {
+  font-size: 1.25em;
+  font-weight: 600;
+  color: rgba(15, 22, 36, 0.88);
+  text-align: end;
+}
+
+.sw-hero-pills {
+  padding-top: 0.4286em;
+  spacing: 0.6667em;
+}
+
+.sw-mini-capsule {
+  font-size: 0.875em;
+  font-weight: 500;
+  padding: 0;
+  background-color: transparent;
+  border: none;
+  color: rgba(18, 26, 42, 0.80);
+}
+
+.sw-hero-footer {
+  margin-top: 0.6429em;
+  padding-top: 0.6429em;
+  border-top: 1px solid rgba(18, 26, 42, 0.14);
+  spacing: 0.3571em;
+}
+
+.sw-hero-context {
+  spacing: 0.5em;
+}
+
+.sw-hero-meta-chip {
+  spacing: 0.3571em;
+}
+
+.sw-hero-meta-ico {
+  icon-size: 16px;
+  color: rgba(18, 26, 42, 0.74);
+}
+
+.sw-hero-sun-ico {
+  color: #c27803;
+}
+
+.sw-hero-meta-txt {
+  font-size: 0.8571em;
+  font-weight: 500;
+  color: rgba(15, 22, 36, 0.86);
+}
+
+.sw-hero-advisory {
+  font-size: 0.8571em;
+  font-weight: 600;
+  color: rgba(15, 22, 36, 0.90);
+  padding-top: 0.0714em;
+}
+
+/* ----------------------------------------------------------------
+ * Metrics — Unified single-column bar-equipped rows
+ * ---------------------------------------------------------------- */
+.sw-metrics-frame {
+  spacing: 0.5714em;
+}
+
+.sw-metrics-grid {
+  padding: 0;
+}
+
+.sw-metric-item {
+  min-height: 2.5714em;
+  padding: 0;
+  spacing: 0.3571em;
+  background-color: transparent;
+}
+
+.sw-metric-head {
+  spacing: 0.5em;
+}
+
+.sw-metric-ico {
+  icon-size: 20px;
+  color: #1c71d8;
+}
+
+.sw-metric-label {
+  font-size: 0.875em;
+  font-weight: 500;
+  color: rgba(24, 32, 48, 0.74);
+}
+
+.sw-metric-bar {
+  width: 3.4286em;
+  height: 0.2857em;
+  border-radius: 999px;
+  background-color: rgba(18, 28, 48, 0.13);
+  margin-left: 0.4286em;
+  margin-right: 0.4286em;
+}
+
+.sw-metric-bar-fill {
+  height: 0.2857em;
+  border-radius: 999px;
+}
+
+.sw-metric-value {
+  width: 7.6429em;
+  font-size: 1em;
+  font-weight: 600;
+  color: rgba(15, 22, 36, 0.94);
+  text-align: end;
+}
+
+/* ----------------------------------------------------------------
+ * Hourly Trend — Active "Now" highlight + crisp rain probs
+ * ---------------------------------------------------------------- */
+.sw-hourly-grid {
+  padding: 0;
+}
+
+.sw-hourly-slot {
+  padding: 0.25em 0.1667em;
+  spacing: 0.25em;
+  border-radius: 0.75em;
+  background-color: transparent;
+  transition-duration: 150ms;
+}
+
+.sw-hourly-slot:hover {
+  background-color: rgba(18, 28, 48, 0.065);
+}
+
+.sw-hourly-slot-now {
+  background-color: rgba(28, 113, 216, 0.11);
+  border: 1px solid rgba(28, 113, 216, 0.22);
+  border-radius: 0.8333em;
+}
+
+.sw-hourly-slot-now:hover {
+  background-color: rgba(28, 113, 216, 0.16);
+}
+
+.sw-hourly-time {
+  font-size: 0.875em;
+  font-weight: 500;
+  color: rgba(24, 32, 48, 0.60);
+}
+
+.sw-hourly-slot-now .sw-hourly-time {
+  color: #1a5fb4;
+  font-weight: 600;
+}
+
+.sw-hourly-icon {
+  icon-size: 1.8333em;
+  icon-shadow: 0 1px 2px rgba(15, 23, 42, 0.34);
+  margin: 0;
+}
+
+.sw-hourly-temp {
+  font-size: 1em;
+  font-weight: 600;
+  color: rgba(15, 22, 36, 0.92);
+}
+
+.sw-hourly-temp-now {
+  font-weight: 700;
+  color: rgba(15, 22, 36, 1.0);
+}
+
+/* Temperature sparkline: St.DrawingArea painted with Cairo. */
+.sw-hourly-spark {
+  height: 30px;
+  margin-top: 0.3571em;
+}
+
+.sw-hourly-prob {
+  min-height: 1.35em;
+  font-size: 0.875em;
+  font-weight: 600;
+  color: #1a5fb4;
+}
+
+/* ----------------------------------------------------------------
+ * 7-Day Forecast — Comfortable row rhythm & 7.67em thermal bar
+ * ---------------------------------------------------------------- */
+.sw-daily-list {
+  spacing: 0.2143em;
+}
+
+.sw-daily-row {
+  padding: 0.2143em 0.3571em;
+  min-height: 2.2143em;
+  spacing: 0.5em;
+  border-radius: 0.5714em;
+  border-bottom: none;
+  transition-duration: 150ms;
+}
+
+.sw-daily-row:hover {
+  background-color: rgba(18, 28, 48, 0.065);
+}
+
+.sw-daily-last {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.sw-daily-day {
+  width: 6.5em;
+  font-size: 1em;
+  font-weight: 600;
+}
+
+.sw-daily-date {
+  font-family: "Noto Sans", "DejaVu Sans", "Liberation Sans", sans-serif;
+  width: 3.15em;
+  font-size: 1em;
+  font-weight: 600;
+  color: rgba(15, 22, 36, 0.92);
+  text-align: start;
+}
+
+.sw-daily-weekday {
+  font-size: 1em;
+  font-weight: 600;
+  color: rgba(15, 22, 36, 0.92);
+  margin-left: 0.3571em;
+}
+
+.sw-daily-today .sw-daily-date,
+.sw-daily-today .sw-daily-weekday {
+  color: #1a5fb4;
+}
+
+.sw-daily-icon {
+  icon-size: 1.6667em;
+  icon-shadow: 0 1px 2px rgba(15, 23, 42, 0.34);
+}
+
+.sw-daily-prob {
+  width: 2.6em;
+  text-align: center;
+  font-size: 0.875em;
+  font-weight: 600;
+  color: #1a5fb4;
+}
+
+.sw-daily-cond {
+  font-size: 1em;
+  font-weight: 500;
+  color: rgba(24, 32, 48, 0.78);
+}
+
+.sw-daily-min {
+  width: 2.85em;
+  text-align: right;
+  font-size: 1em;
+  font-weight: 500;
+  color: rgba(24, 32, 48, 0.58);
+}
+
+.sw-daily-max {
+  width: 2.85em;
+  text-align: right;
+  font-size: 1em;
+  font-weight: 600;
+  color: rgba(15, 22, 36, 0.96);
+}
+
+.sw-temp-track-wrap {
+  width: 7.6667em;
+  height: 0.8333em;
+}
+
+.sw-temp-track {
+  width: 7.6667em;
+  height: 0.4167em;
+  border-radius: 999px;
+  background-color: rgba(18, 28, 48, 0.13);
+}
+
+.sw-temp-fill {
+  height: 0.4167em;
+  border-radius: 999px;
+}
+
+.sw-temp-now-dot {
+  width: 0.6667em;
+  height: 0.6667em;
+  border-radius: 999px;
+  background-color: #ffffff;
+  border: 1.5px solid rgba(15, 22, 36, 0.84);
+}
+
+/* ----------------------------------------------------------------
+ * Semantic icon palette (high-contrast for light top bar)
+ * ---------------------------------------------------------------- */
+.sw-ico-sun { color: #c27803; }
+.sw-ico-night { color: #2563eb; }
+.sw-ico-partly { color: #b45309; }
+.sw-ico-cloud { color: #475569; }
+.sw-ico-rain { color: #1d4ed8; }
+.sw-ico-snow { color: #0284c7; }
+.sw-ico-storm { color: #4338ca; }
+.sw-ico-fog { color: #64748b; }
+
+/* Font-size anchors (identical to dark variant) */
+.sw-popover-root { font-size: 14px; }
+#panel .sw-panel-btn { font-size: 16px; }
+.sw-btn-ico { icon-size: 1.3333em; }
+
+/* ----------------------------------------------------------------
+ * Reduced motion
+ * ---------------------------------------------------------------- */
+.sw-motion-off .sw-icon-btn,
+.sw-motion-off .sw-icon-btn:hover,
+.sw-motion-off .sw-icon-btn:active,
+.sw-motion-off .sw-obs-btn,
+.sw-motion-off .sw-loc-chip,
+.sw-motion-off .sw-warning-banner,
+.sw-motion-off .sw-hourly-slot,
+.sw-motion-off .sw-daily-row {
+  transition-duration: 0ms;
+}

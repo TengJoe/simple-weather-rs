@@ -1,0 +1,112 @@
+name: Bug report
+description: Report a problem with SimpleWeather RS
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please **do not** paste API keys or the contents of
+        `~/.config/simple-weather-rs/config.json`.
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead?
+      placeholder: |
+        1. Open the popover
+        2. Click refresh
+        3. Nothing changes
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part is affected?
+      options:
+        - Top-bar indicator
+        - Popover / forecast display
+        - Preferences window
+        - weatherctl CLI
+        - Notifications / alerts
+        - Install / packaging
+        - Other
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: weatherctl version
+      description: Output of `weatherctl --version`
+      placeholder: weatherctl 0.1.0
+    validations:
+      required: true
+
+  - type: input
+    id: gnome-version
+    attributes:
+      label: GNOME Shell version
+      placeholder: "51"
+    validations:
+      required: true
+
+  - type: input
+    id: distro
+    attributes:
+      label: Distribution
+      placeholder: Ubuntu 26.10
+    validations:
+      required: true
+
+  - type: dropdown
+    id: session
+    attributes:
+      label: Session type
+      options:
+        - Wayland
+        - X11
+    validations:
+      required: true
+
+  - type: dropdown
+    id: provider
+    attributes:
+      label: Weather provider
+      options:
+        - Open-Meteo (default)
+        - Open-Meteo · NMC (mainland China)
+        - QWeather / 和风天气
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: |
+        Shell journal: `journalctl --user _PID=$(pgrep -n -x gnome-shell) --since "1 hour ago" | grep -i weather`
+        Backend: `journalctl --user -u simple-weather-rs.service -n 50`
+        **Redact any API keys or hostnames before pasting.**
+      render: shell
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I have redacted API keys and personal data from the logs above.
+          required: true

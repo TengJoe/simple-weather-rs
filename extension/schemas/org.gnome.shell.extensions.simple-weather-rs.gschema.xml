@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist>
+  <schema id="org.gnome.shell.extensions.simple-weather-rs" path="/org/gnome/shell/extensions/simple-weather-rs/">
+    <!-- Top bar pill -->
+    <key name="panel-position" type="s">
+      <choices>
+        <choice value="center"/>
+        <choice value="right"/>
+        <choice value="left"/>
+      </choices>
+      <default>'center'</default>
+      <summary>Top bar box position</summary>
+    </key>
+    <key name="show-panel-icon" type="b">
+      <default>true</default>
+    </key>
+    <key name="show-panel-temp" type="b">
+      <default>true</default>
+    </key>
+    <key name="show-panel-condition" type="b">
+      <default>false</default>
+    </key>
+    <key name="show-panel-city" type="b">
+      <default>false</default>
+    </key>
+
+    <!-- Popover sections -->
+    <key name="show-hero-section" type="b">
+      <default>true</default>
+    </key>
+    <key name="show-metrics-section" type="b">
+      <default>true</default>
+    </key>
+    <key name="show-hourly-section" type="b">
+      <default>true</default>
+    </key>
+    <key name="hourly-count" type="i">
+      <default>8</default>
+      <range min="4" max="8"/>
+    </key>
+    <key name="show-daily-section" type="b">
+      <default>true</default>
+    </key>
+    <key name="daily-count" type="i">
+      <default>7</default>
+      <range min="3" max="7"/>
+    </key>
+
+    <!-- Units & Language -->
+    <key name="temp-unit" type="s">
+      <choices>
+        <choice value="c"/>
+        <choice value="f"/>
+      </choices>
+      <default>'c'</default>
+    </key>
+    <key name="wind-unit" type="s">
+      <choices>
+        <choice value="kmh"/>
+        <choice value="ms"/>
+      </choices>
+      <default>'kmh'</default>
+    </key>
+    <key name="ui-language" type="s">
+      <choices>
+        <choice value="auto"/>
+        <choice value="zh"/>
+        <choice value="en"/>
+      </choices>
+      <default>'auto'</default>
+    </key>
+  </schema>
+</schemalist>

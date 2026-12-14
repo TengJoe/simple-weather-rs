@@ -1,0 +1,31 @@
+# NOTICE
+
+## SimpleWeather RS (简约天气)
+
+Copyright 2026 Joey Deng
+
+Licensed under the GNU General Public License, version 3.0 or later (GPL-3.0-or-later).
+See [LICENSE](LICENSE) for the full license text.
+
+## Third-party attributions
+
+### SimpleWeather
+
+This project includes ports and adaptations of provider/mapping logic from
+[SimpleWeather](https://github.com/romanlefler/SimpleWeather), Copyright 2025-2026
+Roman Lefler, licensed under the GNU General Public License v3.0 or later.
+
+### Meteocons
+
+Weather icons in `extension/icons/` are derived from
+[Meteocons](https://github.com/basmilius/weather-icons) by Bas Milius,
+licensed under the MIT License. See
+[`extension/icons/LICENSE-METEOCONS.txt`](extension/icons/LICENSE-METEOCONS.txt).
+
+### Data providers
+
+- [Open-Meteo](https://open-meteo.com/) — weather data, CC BY 4.0.
+- [Open-Meteo Air Quality API](https://open-meteo.com/en/docs/air-quality-api) — PM2.5 / AQI, CC BY 4.0.
+- [OpenStreetMap Nominatim](https://nominatim.org/) — geocoding, ODbL.
+- [QWeather / 和风天气](https://www.qweather.com/) — optional provider, requires your own API key.
+- [NMC / 中央气象台](https://www.nmc.cn/) — surface station observations used for calibration in mainland China.
