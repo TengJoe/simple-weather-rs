@@ -70,6 +70,9 @@ fn xdg_base_dir_spec_relative_and_empty_vars_fall_back_to_home() {
         let out = Command::new(env!("CARGO_BIN_EXE_weatherctl"))
             .args(["get-config"])
             .env("HOME", &sb.home)
+            .env("USERPROFILE", &sb.home)
+            .env_remove("APPDATA")
+            .env_remove("LOCALAPPDATA")
             .env("XDG_CONFIG_HOME", bad_xdg)
             .env("XDG_CACHE_HOME", bad_xdg)
             .output()
@@ -79,18 +82,26 @@ fn xdg_base_dir_spec_relative_and_empty_vars_fall_back_to_home() {
             "XDG fallback failed for '{bad_xdg}': {}",
             String::from_utf8_lossy(&out.stderr)
         );
-        assert!(
+        let expected_cfg = if cfg!(target_os = "macos") {
             sb.home
-                .join(".config/simple-weather-rs/config.json")
-                .exists(),
-            "relative/empty XDG_CONFIG_HOME='{bad_xdg}' must fall back to $HOME/.config"
+                .join("Library/Application Support/simple-weather-rs/config.json")
+        } else {
+            sb.home.join(".config/simple-weather-rs/config.json")
+        };
+        assert!(
+            expected_cfg.exists(),
+            "relative/empty XDG_CONFIG_HOME='{bad_xdg}' must fall back to {}",
+            expected_cfg.display()
         );
     }
 
-    // Unset HOME + relative/unset XDG must refuse /tmp fallback
+    // Unset HOME/Windows profile vars + relative/unset XDG must refuse /tmp fallback
     let out = Command::new(env!("CARGO_BIN_EXE_weatherctl"))
         .args(["get-config"])
         .env_remove("HOME")
+        .env_remove("USERPROFILE")
+        .env_remove("APPDATA")
+        .env_remove("LOCALAPPDATA")
         .env_remove("XDG_CONFIG_HOME")
         .env_remove("XDG_CACHE_HOME")
         .output()

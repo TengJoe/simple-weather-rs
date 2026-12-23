@@ -201,7 +201,7 @@ fn config_root_dir() -> Result<PathBuf, String> {
     {
         let home = env_abs_path("HOME")
             .ok_or_else(|| "neither absolute XDG_CONFIG_HOME nor HOME is set".to_string())?;
-        return Ok(home.join("Library").join("Application Support"));
+        Ok(home.join("Library").join("Application Support"))
     }
     #[cfg(target_os = "windows")]
     {
@@ -213,7 +213,7 @@ fn config_root_dir() -> Result<PathBuf, String> {
             .ok_or_else(|| {
                 "neither absolute XDG_CONFIG_HOME, APPDATA, nor USERPROFILE is set".to_string()
             })?;
-        return Ok(home.join(".config"));
+        Ok(home.join(".config"))
     }
     #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     {
@@ -231,7 +231,7 @@ fn cache_root_dir() -> Result<PathBuf, String> {
     {
         let home = env_abs_path("HOME")
             .ok_or_else(|| "neither absolute XDG_CACHE_HOME nor HOME is set".to_string())?;
-        return Ok(home.join("Library").join("Caches"));
+        Ok(home.join("Library").join("Caches"))
     }
     #[cfg(target_os = "windows")]
     {
@@ -243,7 +243,7 @@ fn cache_root_dir() -> Result<PathBuf, String> {
             .ok_or_else(|| {
                 "neither absolute XDG_CACHE_HOME, LOCALAPPDATA, nor USERPROFILE is set".to_string()
             })?;
-        return Ok(home.join(".cache"));
+        Ok(home.join(".cache"))
     }
     #[cfg(not(any(target_os = "macos", target_os = "windows")))]
     {
