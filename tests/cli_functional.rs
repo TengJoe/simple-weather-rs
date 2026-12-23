@@ -311,11 +311,12 @@ fn empty_city_search_and_unknown_subcommand_behave_cleanly() {
         assert_eq!(cfg_after["qweather"]["api_key"], "secret-stdin-key");
     }
 
+    let ok_cfg = sb.run(&["set-config", "--city", "测试市"]);
+    assert!(ok_cfg.status.success());
+
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
-        let ok_cfg = sb.run(&["set-config", "--city", "测试市"]);
-        assert!(ok_cfg.status.success());
         let mode = fs::metadata(sb.config_home.join("simple-weather-rs/config.json"))
             .unwrap()
             .permissions()
