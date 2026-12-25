@@ -2,6 +2,12 @@
 
 [English](README.md) | 简体中文
 
+[![CI](https://github.com/TengJoe/simple-weather-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/TengJoe/simple-weather-rs/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/TengJoe/simple-weather-rs?style=flat-square&color=0969DA)](https://github.com/TengJoe/simple-weather-rs/releases/latest)
+[![GNOME Shell 46–51](https://img.shields.io/badge/GNOME_Shell-46--51-4A86CF?style=flat-square)](#安装)
+[![Rust](https://img.shields.io/badge/Rust-weatherctl-DEA584?style=flat-square)](#命令行)
+[![License](https://img.shields.io/badge/license-GPL--3.0--or--later-6E7781?style=flat-square)](LICENSE)
+
 零驻留 Rust 天气后端（`weatherctl`）+ GNOME Shell **46–51** 顶栏弹出面板扩展，灵感来自
 [SimpleWeather](https://github.com/romanlefler/SimpleWeather)。
 
@@ -68,15 +74,14 @@ bash tools/uninstall.sh
 ```json
 {
   "city": "你的城市",
-  "latitude": 0.0,
-  "longitude": 0.0,
+  "latitude": 39.9042,
+  "longitude": 116.4074,
   "timezone": "Asia/Shanghai",
-  "provider": "qweather",
-  "qweather": { "host": "your-api-host.qweatherapi.com", "api_key": "YOUR_QWEATHER_KEY" }
+  "provider": "open-meteo"
 }
 ```
 
-内置默认城市为北京（`39.9042, 116.4074`）。请在 **位置与数据源** 中设置你自己的位置，
+默认使用免密钥的 Open-Meteo，开箱即用；如需切换和风天气，请按下方小节配置。内置默认城市为北京（`39.9042, 116.4074`）。请在 **位置与数据源** 中设置你自己的位置，
 或运行 `weatherctl auto-locate --apply`。
 
 ### 获取和风天气 API Key

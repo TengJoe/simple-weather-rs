@@ -2,6 +2,12 @@
 
 English | [简体中文](README.zh-CN.md)
 
+[![CI](https://github.com/TengJoe/simple-weather-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/TengJoe/simple-weather-rs/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/TengJoe/simple-weather-rs?style=flat-square&color=0969DA)](https://github.com/TengJoe/simple-weather-rs/releases/latest)
+[![GNOME Shell 46–51](https://img.shields.io/badge/GNOME_Shell-46--51-4A86CF?style=flat-square)](https://github.com/TengJoe/simple-weather-rs#install)
+[![Rust](https://img.shields.io/badge/Rust-weatherctl-DEA584?style=flat-square)](#cli)
+[![License](https://img.shields.io/badge/license-GPL--3.0--or--later-6E7781?style=flat-square)](LICENSE)
+
 Zero-resident Rust weather backend (`weatherctl`) + GNOME Shell **46–51** top-bar
 popover extension, inspired by [SimpleWeather](https://github.com/romanlefler/SimpleWeather).
 
@@ -75,16 +81,15 @@ also edit `~/.config/simple-weather-rs/config.json` directly:
 
 ```json
 {
-  "city": "Your City",
-  "latitude": 0.0,
-  "longitude": 0.0,
-  "timezone": "Asia/Shanghai",
-  "provider": "qweather",
-  "qweather": { "host": "your-api-host.qweatherapi.com", "api_key": "YOUR_QWEATHER_KEY" }
+  "city": "New York",
+  "latitude": 40.7128,
+  "longitude": -74.006,
+  "timezone": "America/New_York",
+  "provider": "open-meteo"
 }
 ```
 
-The built-in default is Beijing (`39.9042, 116.4074`). Set your own location under
+Open-Meteo works out of the box with no API key required. The built-in default is Beijing (`39.9042, 116.4074`); set your own location under
 **Location & Data Source**, or run `weatherctl auto-locate --apply`.
 
 ### QWeather API key
